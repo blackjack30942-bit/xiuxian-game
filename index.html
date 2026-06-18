@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>七日修仙 MVP 測試</title>
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #e0e0e0; padding: 20px; display: flex; justify-content: center; }
+        .game-container { width: 500px; background: #2a2a2a; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        .section { border: 1px solid #444; padding: 10px; margin-bottom: 15px; border-radius: 4px; }
+        button { background: #444; color: #fff; border: 1px solid #666; padding: 6px 12px; cursor: pointer; margin: 3px; }
+        button:hover { background: #555; }
+        button:disabled { background: #222; color: #555; cursor: not-allowed; }
+        .flex-between { display: flex; justify-content: space-between; }
+        /* Boss 圖片與傷害跳字 */
+        .boss-box { position: relative; width: 120px; height: 120px; margin: 10px auto; background: #3a3a3a; border: 2px solid #555; line-height: 120px; text-align: center; font-size: 14px; }
+        .damage-popup { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); font-size: 28px; font-weight: bold; color: #ff3333; text-shadow: 2px 2px 0 #000; display: none; animation: popUpFade 0.8s ease-out forwards; pointer-events: none; }
+        @keyframes popUpFade {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -15px) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -40px) scale(1.0); opacity: 0; }
+        }
+        .shake { animation: shake 0.2s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .log-box { height: 120px; overflow-y: auto; background: #111; padding: 5px; font-size: 12px; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h2 id="day-title" style="text-align:center; margin-top:0;">第 1 天 · 修行階段</h2>
+        
+        <div class="section flex-between">
+            <div>
+                <strong>【主角狀態】</strong><br>
+                氣血: <span id="p-hp">100/100</span> | 靈力: <span id="p-mp">50/50</span><br>
+                攻擊: <span id="p-atk">10</span> | 防禦: <span id="p-def">5</span><br>
+                丹藥: <span id="p-pill">0</span> | 靈草: <span id="p-herb">0</span>
+            </div>
+            <div style="text-align: right;">
+                剩餘行動點: <span id="ap-display" style="color:#ffdd66; font-size:18px;">3</span><br><br>
+                <button id="btn-next-day" onclick="GameEngine.nextDay()" disabled>進入下一天</button>
+            </div>
+        </div>
+
+        <div id="action-panel" class="section">
+            <strong>【宗門活動】</strong> (消耗 1 行動點)<br>
+            <button onclick="GameEngine.doActivity('sword')">練習素心劍 (+2攻)</button>
+            <button onclick="GameEngine.doActivity('kungfu')">練習太淵訣 (+1防)</button><br>
+            <button onclick="GameEngine.doActivity('alchemy')">幫忙煉丹 (+1丹藥)</button>
+            <button onclick="GameEngine.doActivity('farm')">幫忙種靈草 (+1靈草)</button>
+        </div>
+
+        <div id="battle-panel" class="section" style="display:none;">
+            <div class="flex-between">
+                <strong>【戰鬥階段】</strong>
+                <span id="battle-countdown" style="color:#ff3333;"></span>
+            </div>
+            <div id="boss-img-box" class="boss-box">
+                <span id="boss-name-display">青龍獸</span>
+                <div id="damage-text" class="damage-popup">-96</div>
+            </div>
+            <div style="text-align:center; margin-bottom:5px;">
+                Boss 氣血: <span id="b-hp">400/400</span>
+            </div>
+            <div id="pre-battle-use" style="text-align:center; margin-bottom:8px;">
+                <button onclick="GameEngine.usePill('hp')">吃丹藥(+20血上限)</button>
+                <button onclick="GameEngine.usePill('mp')">吃丹藥(+15藍上限)</button>
+                <button onclick="GameEngine.startBossBattle()" style="background:#852;">開戰！</button>
+            </div>
+            <div id="battle-cmds" style="text-align:center; display:none;">
+                <button onclick="GameEngine.combatTurn('normal')">基礎普攻</button>
+                <button onclick="GameEngine.combatTurn('skill')">素心劍大招 (20MP)</button>
+                <button id="btn-use-herb" onclick="GameEngine.combatUseHerb()" style="background:#262;">吃靈草(+30血)</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <strong>【通訊日誌】</strong>
+            <div id="log" class="log-box">歡迎來到測試，請分配今日行動點。</div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="engine.js"></script>
+</body>
+</html>
